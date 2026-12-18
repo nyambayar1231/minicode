@@ -14,7 +14,7 @@ const cases = [
 
 afterEach(() => rm(probe, { force: true }))
 
-test.each(cases)("schema boundary: $source (banned: $banned)", async (c) => {
+test.each(cases)("core boundary: $source (banned: $banned)", async (c) => {
   const result = await lint(c.source)
   expect(result.output.includes("no-restricted-imports")).toBe(c.banned)
   expect(result.exitCode === 0).toBe(!c.banned)

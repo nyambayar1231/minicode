@@ -158,8 +158,8 @@ Keep this section up to date at the end of each session.
       - [ ] `core/src/boundary.test.ts:4,15`: the copied comment and the title still say "schema"
       - [x] False positive fixed: relative bans now require `<pkg>/src/` (`../../**/core/src/**`); `$schema` restored (Claude, on request)
     - **Review 2026-12-18 (10th): Ready to merge.** schema 5/5 and core 5/5 boundary tests. Breaking the config (bare ban removed, or `@minicode/**` too broad) turns them red. Open before `/next`:
-      - [ ] Nit: `core/src/boundary.test.ts:17`: the title still says "schema boundary", so core failures are labelled as schema
-      - [ ] Commit M0.2
+      - [x] Nit: `core/src/boundary.test.ts:17`: the title still says "schema boundary", so core failures are labelled as schema
+      - [x] Committed `e070e8f` on `main`, pushed to `origin/main` (2026-12-18)
   - [ ] M0.3 Commit history and standards: conventional commits, `docs/standards.md` entries for *Monorepo with workspaces* and *Layered architecture*
 - **Done in the earlier session (from the OpenCode folder):** studied OpenCode's package map and the dependency rule. I can design a layered package graph. Exercise lesson: lint rules need correct `files` globs, and I should test a guard rule by breaking it on purpose. I've had the dependency inversion intro (core owns the interface, db implements it, a composition root connects them) but haven't implemented it yet. That happens in M1.
 - **Backlog:**
