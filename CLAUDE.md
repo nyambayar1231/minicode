@@ -104,12 +104,62 @@ Testing strategy is part of **every** milestone, not a separate step.
 Keep this section up to date at the end of each session.
 
 - **Current milestone:** M0 (started 2026-12-16)
-- **Current task:** M0.1 Workspace skeleton
+- **Current task:** M0.2 Boundary lint rule (started 2026-12-18)
 - **M0 tasks:**
-  - [ ] **M0.1 Workspace skeleton** ← current: root `package.json` with workspaces, `packages/schema|core|cli`, shared tsconfig, one export per package, `cli` imports `core` imports `schema`, one `bun test` per package, `bun run check` (typecheck only for now)
+  - [x] **M0.1 Workspace skeleton** (done 2026-12-18): root `package.json` with workspaces, `packages/schema|core|cli`, shared tsconfig, one export per package, `cli` imports `core` imports `schema`, one `bun test` per package, `bun run check` (typecheck only for now)
     - **Review 2026-12-18 (6th): Ready to merge.** `check` is green (format + types), 1 test per package passes, and TS 5.9 (the editor) agrees with `bun check`. Probes: an unformatted file fails `check`. A relative import `schema` → `cli` still passes `check`: that hole is the job of M0.2. Open before `/next`:
-      - [ ] Commit the M0.1 work (you do the git operations)
-  - [ ] M0.2 Boundary lint rule: oxlint `no-restricted-imports` per package, wired into `bun run check`, plus a deliberate-violation test that proves it fires
+      - [x] Committed `716b9d6` on branch `workspace-skeleton`, pushed to `origin` (2026-12-18). The remote has no `main` yet
+  - [ ] **M0.2 Boundary lint rule** ← current: oxlint `no-restricted-imports` per package, wired into `bun run check`, plus a deliberate-violation test that proves it fires
+    - **Review 2026-12-18 (1st): Close: fix the items below.** The approach is right, but the config does not load yet. `oxlint` pinned at 1.93.0 is good. Open:
+      - [ ] `.oxlintrc.json:6`: `rules` is an array, so oxlint refuses to parse the config. Every run exits 1, clean code or not
+      - [ ] `.oxlintrc.json:13`: `"name": "core"` matches only the bare specifier `core`, never `@minicode/core`. No `message`
+      - [ ] `.oxlintrc.json:5`: glob `packages/schema/src**` isn't the usual `/**` form. Prove it matches once the config loads
+      - [ ] No `core` override (core must not import cli), and relative paths that leave the package aren't caught
+      - [ ] `lint` isn't in `check`, and there's no deliberate-violation test (plus a legal-import case)
+    - **Review 2026-12-18 (2nd): Close: fix the items below.** The config parses and `lint` exits 0, a core override exists, and the rule fires, but only on names that don't exist. Open:
+      - [ ] `.oxlintrc.json:12,28`: `@workspace/*` is the wrong scope. The packages are `@minicode/*`, so a real `@minicode/core` import in schema passes (probe)
+      - [ ] `.oxlintrc.json:5,21`: `src/*` misses subfolders. `src/zzsub/x.ts` wasn't linted (probe)
+      - [ ] Relative paths that leave the package still pass (probe `../../cli/src/render`)
+      - [ ] Messages: schema's is inaccurate, and core's (`"Core should implement interfaces,"`) doesn't say what's banned or why
+      - [ ] `lint` isn't in `check`, and there's no violation test or legal-import test
+    - **Review 2026-12-18 (3rd): Close: fix the items below.** Schema is fully guarded (names, subpaths, subfolders, relative paths), and core's relative ban works. Open:
+      - [ ] `packages/schema/package.json`: the new `"@minicode/core": "workspace:*"` creates a cycle schema ↔ core. Remove it (and update `bun.lock`)
+      - [ ] `.oxlintrc.json:31`: `"@minicode/cli, @minicode/cli,**"` is one malformed string, so `@minicode/cli` imports in core pass (probe)
+      - [ ] `.oxlintrc.json:15,35`: `../**/core/**` is a false positive on schema's own folder `../ids/core/x`. Anchor it to the sibling package
+      - [ ] `lint` isn't in `check`, and there's no violation test or legal-import test
+      - [ ] Nit: the `$schema` line was dropped from `.oxlintrc.json`
+    - **Review 2026-12-18 (4th): Close: fix the items below.** The schema → core dependency is gone from `package.json`. Open:
+      - [ ] `bun.lock` still records `@minicode/core` under schema. Run `bun install` (`--frozen-lockfile` didn't notice)
+      - [ ] `.oxlintrc.json:31`: still one string, `"@minicode/cli, @minicode/cli/**"`. The probes `@minicode/cli` and `@minicode/cli/src/render` in core pass
+      - [ ] `.oxlintrc.json:15,35`: false positive on own folders named `core`/`cli` (unchanged)
+      - [ ] `lint` isn't in `check`, and there's no violation test or legal-import test (unchanged)
+      - [ ] Nit: `$schema` line (unchanged)
+    - **Review 2026-12-18 (5th): Close: fix the items below.** Every ban works (8 of 8 probes caught), and the lock and the core group are fixed. Open:
+      - [ ] `lint` isn't in `check`, and there's no violation test or legal-import test
+      - [ ] Decide on and record the remaining false positive (`../../x/core/y` from 2+ folders deep inside schema). Accept it with a reason, or tighten it
+      - [ ] Nit: `$schema` line
+    - **Review 2026-12-18 (6th): Close: fix the items below.** `check` now runs lint, and a violation makes `check` exit 1. Open:
+      - [ ] Order: typecheck runs before lint, so a bare `@minicode/core` import in schema fails with TS2307 "Cannot find module" and lint never runs. The boundary message never shows
+      - [ ] No violation test or legal-import test yet
+      - [ ] Decide on and record the remaining false positive (unchanged)
+      - [ ] Nit: `$schema` line (unchanged)
+    - **Review 2026-12-18 (7th): Close: fix the items below.** Lint now runs before typecheck, so a violation shows the boundary message. Open:
+      - [ ] No violation test or legal-import test yet (the only spec item left)
+      - [ ] Decide on and record the remaining false positive (unchanged)
+      - [ ] Nit: `$schema` line (unchanged)
+    - **Review 2026-12-18 (8th): Close: fix the items below.** `schema/src/boundary.test.ts` has 4 passing tests, and breaking the config turns them red. Open:
+      - [ ] No `core` boundary test: the core → cli ban (name and relative path) is unguarded
+      - [ ] Tests assert the rule id, not your message (the spec requires a message that explains)
+      - [ ] Decide on and record the remaining false positive (unchanged)
+      - [ ] Nits: `$schema` line; the comment after `})` at `boundary.test.ts:9`
+    - **Review 2026-12-18 (9th): Close: fix the items below.** Both packages have table tests (schema 5/5, core 3/3). Open:
+      - [ ] `core/src/boundary.test.ts:8`: only the `@minicode/cli/render` subpath is tested. With the bare `@minicode/cli` ban removed from the config, the core tests still pass (probe)
+      - [ ] `core/src/boundary.test.ts`: no allowed `@minicode/schema` case
+      - [ ] `core/src/boundary.test.ts:4,15`: the copied comment and the title still say "schema"
+      - [x] False positive fixed: relative bans now require `<pkg>/src/` (`../../**/core/src/**`); `$schema` restored (Claude, on request)
+    - **Review 2026-12-18 (10th): Ready to merge.** schema 5/5 and core 5/5 boundary tests. Breaking the config (bare ban removed, or `@minicode/**` too broad) turns them red. Open before `/next`:
+      - [ ] Nit: `core/src/boundary.test.ts:17`: the title still says "schema boundary", so core failures are labelled as schema
+      - [ ] Commit M0.2
   - [ ] M0.3 Commit history and standards: conventional commits, `docs/standards.md` entries for *Monorepo with workspaces* and *Layered architecture*
 - **Done in the earlier session (from the OpenCode folder):** studied OpenCode's package map and the dependency rule. I can design a layered package graph. Exercise lesson: lint rules need correct `files` globs, and I should test a guard rule by breaking it on purpose. I've had the dependency inversion intro (core owns the interface, db implements it, a composition root connects them) but haven't implemented it yet. That happens in M1.
 - **Backlog:**

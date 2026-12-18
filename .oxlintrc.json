@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nicolo-ribaudo/oxc-project.github.io/refs/heads/json-schema/src/public/.oxlintrc.schema.json",
+  "overrides": [
+    {
+      "files": ["packages/schema/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@minicode/core", "@minicode/core/**", "@minicode/cli", "@minicode/cli/**"],
+                "message": "schema is the innermost layer: it must not import core or cli (package name)."
+              },
+              {
+                "group": ["../../**/core/src/**", "../../**/cli/src/**"],
+                "message": "schema must not reach into core or cli through a relative path."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/core/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@minicode/cli", "@minicode/cli/**"],
+                "message": "core must not import cli instead it should implement interfaces"
+              },
+              {
+                "group": ["../../**/cli/src/**"],
+                "message": "core must not reach into cli through a relative path."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

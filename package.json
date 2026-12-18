@@ -7,13 +7,15 @@
     "packages/*"
   ],
   "scripts": {
+    "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "bun run format:check && bun run --filter '@minicode/*' typecheck",
+    "check": "bun run format:check && bun run lint && bun run --filter '@minicode/*' typecheck",
     "test": "echo 'do not run tests from root' && exit 1"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
+    "oxlint": "1.93.0",
     "prettier": "^3.10.3"
   },
   "prettier": {
