@@ -104,12 +104,12 @@ Testing strategy is part of **every** milestone, not a separate step.
 Keep this section up to date at the end of each session.
 
 - **Current milestone:** M0 (started 2026-12-16)
-- **Current task:** M0.2 Boundary lint rule (started 2026-12-18)
+- **Current task:** M0.3 Commit history and standards (started 2026-12-18)
 - **M0 tasks:**
   - [x] **M0.1 Workspace skeleton** (done 2026-12-18): root `package.json` with workspaces, `packages/schema|core|cli`, shared tsconfig, one export per package, `cli` imports `core` imports `schema`, one `bun test` per package, `bun run check` (typecheck only for now)
     - **Review 2026-12-18 (6th): Ready to merge.** `check` is green (format + types), 1 test per package passes, and TS 5.9 (the editor) agrees with `bun check`. Probes: an unformatted file fails `check`. A relative import `schema` → `cli` still passes `check`: that hole is the job of M0.2. Open before `/next`:
       - [x] Committed `716b9d6` on branch `workspace-skeleton`, pushed to `origin` (2026-12-18). The remote has no `main` yet
-  - [ ] **M0.2 Boundary lint rule** ← current: oxlint `no-restricted-imports` per package, wired into `bun run check`, plus a deliberate-violation test that proves it fires
+  - [x] **M0.2 Boundary lint rule** (done 2026-12-18): oxlint `no-restricted-imports` per package, wired into `bun run check`, plus a deliberate-violation test that proves it fires
     - **Review 2026-12-18 (1st): Close: fix the items below.** The approach is right, but the config does not load yet. `oxlint` pinned at 1.93.0 is good. Open:
       - [ ] `.oxlintrc.json:6`: `rules` is an array, so oxlint refuses to parse the config. Every run exits 1, clean code or not
       - [ ] `.oxlintrc.json:13`: `"name": "core"` matches only the bare specifier `core`, never `@minicode/core`. No `message`
@@ -160,6 +160,12 @@ Keep this section up to date at the end of each session.
     - **Review 2026-12-18 (10th): Ready to merge.** schema 5/5 and core 5/5 boundary tests. Breaking the config (bare ban removed, or `@minicode/**` too broad) turns them red. Open before `/next`:
       - [x] Nit: `core/src/boundary.test.ts:17`: the title still says "schema boundary", so core failures are labelled as schema
       - [x] Committed `e070e8f` on `main`, pushed to `origin/main` (2026-12-18)
-  - [ ] M0.3 Commit history and standards: conventional commits, `docs/standards.md` entries for *Monorepo with workspaces* and *Layered architecture*
+  - [ ] **M0.3 Commit history and standards** ← current: conventional commits, `docs/standards.md` entries for *Monorepo with workspaces* and *Layered architecture*
+    - **Review 2026-12-18 (1st): Close: fix the items below.** Three entries in your own words, each tied to a real failure from M0. `check` is green, tests pass (schema 5, core 6, cli 1). Probes confirm the claims: a deep import `@minicode/core/src/index` fails, and an undeclared `@minicode/core` import in schema fails lint, typecheck and runtime. Open:
+      - [x] `docs/standards.md:13`: "separate teams with their own release schedules → separate repos" is only half true (per-package versioning handles that inside a monorepo). Name the real reasons to split, or say "independent" means no shared code
+      - [x] Nit `docs/standards.md:25`: the "Cycles" bullet says neither layer "can be built". Name the actual failure instead (they can only change together, or an ESM init-order error)
+      - [x] Nit `docs/standards.md:41`: "With squash-merged PRs…" is a *how*, not a *when not*. Move it or cut it
+      - [x] Items above fixed by Claude, on request (2026-12-18)
+      - [ ] Commit the Progress bookkeeping in `CLAUDE.md`
 - **Done in the earlier session (from the OpenCode folder):** studied OpenCode's package map and the dependency rule. I can design a layered package graph. Exercise lesson: lint rules need correct `files` globs, and I should test a guard rule by breaking it on purpose. I've had the dependency inversion intro (core owns the interface, db implements it, a composition root connects them) but haven't implemented it yet. That happens in M1.
 - **Backlog:**

@@ -10,7 +10,7 @@
 - _Reaching into internals:_ `exports` blocks deep imports like `@minicode/core/src/x`.
 - _Version skew:_ one commit changes a shared type and all its consumers, and `bun run check` proves they agree.
 
-**When not:** Each package costs its own `package.json`, `tsconfig.json`, scripts and `--filter` commands. That's overkill for a small app with one deployable, where folders plus a lint rule are enough. It's the wrong tool when separate teams release on their own schedules (use separate repos then).
+**When not:** Each package costs its own `package.json`, `tsconfig.json`, scripts and `--filter` commands. That's overkill for a small app with one deployable, where folders plus a lint rule are enough. Split into separate repos when the code must have different access (open source vs private), uses a different language or toolchain, or shares no code at all. Separate release schedules alone aren't a reason: each package in a monorepo can be versioned and released on its own.
 
 **Where in minicode:** root `package.json` (`workspaces`, `check`); `packages/*/package.json` (`workspace:*` dependencies, `exports`); `tsconfig.base.json`.
 
@@ -22,7 +22,7 @@
 
 - _Testing:_ if `core` imports `cli/render`, a core test pulls in the terminal UI, so you can't test or reuse the domain on its own.
 - _Blast radius:_ a change to the UI can't break the domain, because the domain doesn't know the UI exists.
-- _Cycles:_ once two layers import each other (schema ↔ core), neither can be built, tested or understood without the other.
+- _Cycles:_ once two layers import each other (schema ↔ core), they become one unit: neither can change, be tested or be reused without the other. With ESM, a cycle can also fail at startup with `Cannot access 'x' before initialization`, depending on which module loads first.
 
 **When not:** You pay for it with more packages, a lint config to maintain, and sometimes an interface just to keep the arrow pointing the right way. That's overkill for a script or a prototype of a few hundred lines with a single entry point, which nothing else reuses.
 
@@ -38,7 +38,7 @@
 - _One change per commit:_ if no single type fits a commit, it's doing two things, so split it.
 - _Automation:_ release tools (semantic-release, release-please) read the types to choose the version bump and write the changelog.
 
-**When not:** It's overhead on a throwaway repo nobody reads. With squash-merged PRs, only the PR title needs the format.
+**When not:** It's overhead on a throwaway repo nobody reads.
 
 **Where in minicode:** the Git section of `AGENTS.md`. Not enforced yet. My first commits, checked:
 
