@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "types": ["bun"],
+    "lib": ["ESNext"],
+    "strict": true,
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  }
+}

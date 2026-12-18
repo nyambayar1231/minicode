@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "minicode",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "bun run format:check && bun run --filter '@minicode/*' typecheck",
+    "test": "echo 'do not run tests from root' && exit 1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "prettier": "^3.10.3"
+  },
+  "prettier": {
+    "semi": false,
+    "printWidth": 120
+  }
+}

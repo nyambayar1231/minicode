@@ -1,0 +1,3 @@
+export type Greeting = {
+  text: string
+}

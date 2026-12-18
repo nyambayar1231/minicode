@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@minicode/cli",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "bun check --no-script"
+  },
+  "dependencies": {
+    "@minicode/core": "workspace:*",
+    "@minicode/schema": "workspace:*"
+  }
+}
